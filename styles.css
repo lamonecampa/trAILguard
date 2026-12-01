@@ -32,3 +32,6 @@
 .tg-pin{transition:transform .25s ease,filter .25s ease;will-change:transform}.tg-pin.alert{animation:tgPulse 1.45s ease-in-out infinite, tgBreath 2.4s ease-in-out infinite}.leaflet-marker-icon{transition:opacity .2s ease}
 .call-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:9px;background:#0b1725;border:1px solid #263a50;border-radius:6px}.call-controls .btn{padding:8px 10px;font-size:9px}.call-controls span{font:8px var(--mono);color:#8da3b8;flex:1;min-width:130px}#remoteAudio{display:none}.incoming-commands{margin-top:10px;padding-top:9px;border-top:1px solid #26384c}.incoming-commands>b{display:block;font:8px var(--mono);letter-spacing:.5px;color:#90a5ba;margin-bottom:7px}.command-item{animation:commandIn .22s ease-out}.command-actions button:disabled,.call-controls button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes tgBreath{50%{filter:brightness(1.28)}}@keyframes commandIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+/* Extra hiker markers: delayed device visual state */
+.tg-pin.delayed{background:#c18a28;border-color:#ffe0a0;box-shadow:0 0 0 5px #f4bb4930;color:#171b20}
