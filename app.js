@@ -154,3 +154,18 @@ window.addEventListener("trailguard:bridge-inbound",e=>tgReceive(e.detail||{}));
 tgConnect();if(window.TG_BRIDGE?.available)tgStatus("LOCAL DEMO LINK READY · wearable dapat dibuka pada tab lain",true);
 /* Initialize local gateway simulator controls. */
 gwUi();
+
+/* Floating chat launcher controls */
+(function(){
+ const launcher=document.getElementById("chatLauncher"),panel=document.getElementById("liveChatPopup"),close=document.getElementById("chatClose"),badge=document.getElementById("chatUnread");
+ if(!launcher||!panel)return;
+ let unread=0;
+ function setOpen(open){document.body.classList.toggle("chat-open",open);launcher.setAttribute("aria-expanded",String(open));if(open){unread=0;if(badge){badge.hidden=true;badge.textContent="0";}setTimeout(()=>document.getElementById("chatInput")?.focus(),80);}}
+ launcher.addEventListener("click",()=>setOpen(!document.body.classList.contains("chat-open")));
+ close?.addEventListener("click",()=>setOpen(false));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")setOpen(false);});
+ const originalAppend=window.tgAppendChat;
+ // Incoming chat increments badge while popup is closed.
+ const box=document.getElementById("chatMessages");
+ if(box){const observer=new MutationObserver(records=>{if(document.body.classList.contains("chat-open"))return;for(const r of records){for(const n of r.addedNodes){if(n.nodeType===1&&n.classList.contains("incoming")){unread++;if(badge){badge.hidden=false;badge.textContent=String(unread>99?"99+":unread);}}}}});observer.observe(box,{childList:true});}
+})();
