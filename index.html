@@ -20,13 +20,13 @@
 </section>
 <section class="panel live-chat-panel">
  <div class="panelhead"><div><small>BASECAMP COMMUNICATION</small><h2>Live chat operasi</h2></div><span class="pill green">LOCAL DEMO</span></div>
- <div class="chat-context"><span class="chat-presence"></span> Kanal koordinasi · Operator basecamp <small>Belum terhubung ke server chat multi-perangkat</small></div>
+ <div class="chat-context"><span class="chat-presence"></span> Kanal koordinasi · Operator basecamp <small id="chatConnection">WebSocket belum dikonfigurasi · mode lokal</small></div>
  <div class="chat-messages" id="chatMessages" aria-live="polite">
   <div class="chat-message incoming"><small>RESCUE ALPHA · 14:35</small><p>Tim berada di checkpoint terakhir. Menunggu instruksi basecamp.</p></div>
   <div class="chat-message outgoing"><small>BASECAMP OPERATOR · 14:36</small><p>Terima. Pertahankan posisi aman dan tunggu verifikasi lokasi.</p></div>
   <div class="chat-message incoming"><small>RESCUE ALPHA · 14:37</small><p>Copy. Radio LoRa relay masih terpantau.</p></div>
  </div>
- <form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="Ketik pesan koordinasi..." aria-label="Pesan koordinasi"><button class="btn primary" type="submit">Kirim ↗</button></form>
+ <form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="Ketik pesan koordinasi..." aria-label="Pesan koordinasi"><button class="btn primary" type="submit">Kirim ↗</button></form><div class="call-controls"><button class="btn ghost" id="startCall" type="button">☎ Panggil pendaki</button><button class="btn danger" id="endCall" type="button" disabled>■ Akhiri panggilan</button><span id="callStatus">Panggilan suara WebRTC · belum aktif</span></div><audio id="remoteAudio" autoplay playsinline></audio><div class="incoming-commands"><b>PERMINTAAN DARI WEARABLE</b><div id="incomingCommandList"><div class="empty-command">Belum ada permintaan SOS atau panggilan masuk.</div></div></div>
  <div class="panel-footnote">Chat ini dapat memakai WebSocket gateway ketika server lokal dikonfigurasi. Pesan dianggap terkirim hanya setelah server menerima dan memberi ACK.</div>
 </section>
 </div>
