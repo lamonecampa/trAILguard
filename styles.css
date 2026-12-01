@@ -35,3 +35,20 @@
 
 /* Extra hiker markers: delayed device visual state */
 .tg-pin.delayed{background:#c18a28;border-color:#ffe0a0;box-shadow:0 0 0 5px #f4bb4930;color:#171b20}
+
+/* Hiker selection buttons in Basecamp communication */
+.hiker-call-picker{margin:9px 0 10px;padding:9px;border:1px solid #34465d;border-radius:7px;background:#0c1726}
+.hiker-call-picker-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;margin-bottom:8px}
+.hiker-call-picker-head b{font:8px var(--mono);letter-spacing:.8px;color:#9fb2c8}
+.hiker-call-picker-head small{font:8px var(--font);color:#7f91a8}
+.hiker-call-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hiker-call-btn{min-width:0;padding:8px 5px;border:1px solid #31445b;border-radius:5px;background:#14243a;color:#dce8f5;font:700 9px var(--mono);cursor:pointer;white-space:nowrap}
+.hiker-call-btn:hover{border-color:var(--cyan);background:#183449}
+.hiker-call-btn.active{border-color:var(--cyan);background:#12463f;color:#a8ffdf;box-shadow:0 0 0 1px #54d7d155}
+.hiker-call-btn.is-alert{border-color:#75404c}
+.hiker-call-btn.is-delayed{border-color:#705b35}
+.hiker-call-btn i{display:block;margin-top:3px;font:7px var(--mono);font-style:normal;color:var(--amber)}
+.hiker-call-btn.is-alert i{color:var(--red)}
+.selected-hiker-call{margin-top:8px;color:#8497ad;font:8px var(--mono)}
+.selected-hiker-call strong{color:var(--cyan);font-weight:500}
+@media(max-width:520px){.hiker-call-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
