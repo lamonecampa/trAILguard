@@ -14,3 +14,6 @@
 .leaflet-tooltip{background:#0d1c2b;color:#e7f5f5;border:1px solid #426071;box-shadow:none;font:8px var(--mono)}.leaflet-tooltip:before{border-top-color:#426071}
 @keyframes tgPulse{0%{box-shadow:0 0 0 0 #ff647260}70%{box-shadow:0 0 0 14px #ff647200}100%{box-shadow:0 0 0 0 #ff647200}}
 @media(max-width:700px){#terrainMap.map{height:280px}.map-toolbar{align-items:flex-start;flex-direction:column}.map-mapnote{gap:8px}.map-note-right{margin-left:0;width:100%}}
+
+/* Prevent the former schematic map overlay from intercepting Leaflet interactions. */
+#terrainMap:before{display:none!important;pointer-events:none!important}
