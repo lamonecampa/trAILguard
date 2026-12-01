@@ -22,13 +22,13 @@ const events=[
 ];
 function renderEvents(){ $("#eventRows").innerHTML=events.map(e=>`<tr><td>${e[0]}</td><td><b>${e[1]}</b></td><td>${e[2]}</td><td>${e[3]}</td><td><span class="status ${e[4]==="HIGH PRIORITY"?"alertstatus":e[4]==="BUFFERED"?"delay":"ok"}">${e[4]}</span></td></tr>`).join("");}renderEvents();
 function go(v){$$(".page").forEach(p=>p.classList.toggle("active",p.id===v));$$(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===v));$("#viewTitle").textContent=({overview:"Overview",hikers:"Hiker Monitoring",intelligence:"AI Intelligence",network:"LoRa Network",rescue:"Rescue Operations",events:"Event Timeline"})[v]||v;window.scrollTo({top:0,behavior:"smooth"});}
-$$(".nav").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));$("#alertMarker").addEventListener("click",()=>go("intelligence"));
+$$(".nav").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#verifyCheck").addEventListener("change",e=>{$("#verify").disabled=!e.target.checked;$("#dispatch").disabled=!(e.target.checked&&$("#team").value)});
 $("#team").addEventListener("change",e=>$("#dispatch").disabled=!(e.target.value&&$("#verifyCheck").checked));
 $("#verify").addEventListener("click",()=>{$("#rescueStatus").textContent="VERIFIED BY OPERATOR";$("#statusPill").textContent="VERIFIED";toast("Demo incident verified. Assign a response team.");});
 $("#dispatch").addEventListener("click",()=>{if(!$("#team").value)return;$("#dispatchMsg").textContent="Demo assignment created for "+$("#team").value+". No real dispatch or external notification was sent.";$("#rescueStatus").textContent="TEAM ASSIGNED";toast("Demo rescue assignment created.");});
 $("#falseAlarm").addEventListener("click",()=>{$("#rescueStatus").textContent="FALSE ALARM · DEMO";$("#dispatchMsg").textContent="Incident marked as false alarm in this local demonstration.";toast("Event marked as false alarm (demo).");});
-$("#trigger").addEventListener("click",()=>{$("#alert").style.display="flex";$("#alertCount").textContent="01";$("#alertMarker").style.display="block";toast("Simulated emergency event generated for TG-024.");});
+$("#trigger").addEventListener("click",()=>{$("#alert").style.display="flex";$("#alertCount").textContent="01";toast("Simulated emergency event generated for TG-024.");});
 $("#reset").addEventListener("click",()=>{$("#alert").style.display="none";$("#alertCount").textContent="00";$("#alertMarker").style.display="none";$("#rescueStatus").textContent="NO ACTIVE INCIDENT";$("#statusPill").textContent="NO ACTIVE ALERT";toast("Demo scenario reset.");});
 $("#export").addEventListener("click",()=>{const csv=[["time","event_id","source","description","status"],...events].map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="trailguard-demo-events.csv";a.click();URL.revokeObjectURL(a.href);});
 
@@ -58,3 +58,24 @@ function initTerrainMap(){
 const originalGo=go;
 go=function(v){originalGo(v);if(v==="overview")setTimeout(()=>{initTerrainMap();if(rescueMap)rescueMap.invalidateSize();},150);};
 document.addEventListener("DOMContentLoaded",()=>setTimeout(initTerrainMap,200));
+
+const demoActs=[
+["NORMAL OPERATION","Pendaki terpantau","GPS, aktivitas, baterai, dan status komunikasi wearable berada pada kondisi normal.","NORMAL","green","Wearable menetapkan baseline normal.","WEARABLE TG-024 · GPS FIX · IMU · HEART RATE · BATTERY",["GPS FIX|Available","ACTIVITY|Walking","BATTERY|82%","LINK|Good"]],
+["EMERGENCY DETECTION","Indikasi keadaan darurat terdeteksi","IMU mencatat perubahan percepatan, disusul pola tidak aktif. Ini indikasi awal, bukan diagnosis cedera.","POTENTIAL EMERGENCY","red","AI menggabungkan impact, inactivity, dan konteks lokasi. Operator tetap perlu memverifikasi.","IMPACT ANOMALY → INACTIVITY WINDOW → AI EVENT CANDIDATE",["IMPACT|Detected","INACTIVITY|Detected","GPS|Last known fix","SOS|Not pressed"]],
+["LAST SIGNAL TRANSMISSION","Sinyal dikirim melalui LoRa Multi-Hop","Saat seluler tidak tersedia, paket darurat diteruskan melalui relay. Paket disimpan dalam DTN buffer jika link terputus.","STORE & FORWARD","amber","Store-and-forward mempertahankan paket sampai jalur komunikasi tersedia kembali.","WEARABLE TG-024  ⇢  RELAY 01  ⇢  RELAY 02  ⇢  GATEWAY  ·  DTN BUFFER",["CELLULAR|Unavailable","LoRa PATH|2 hops · demo","PACKET|Buffered / forwarded","GATEWAY|Awaiting receipt"]],
+["AI RESCUE INTELLIGENCE","AI menyusun informasi untuk rescue","Pusat komando menerima lokasi terakhir, urutan kejadian, kualitas data, usia paket, dan alasan klasifikasi.","AI DECISION SUPPORT","cyan","AI menyajikan bukti, kualitas informasi, dan rekomendasi pemeriksaan. Bukan kepastian medis atau jaminan lokasi.","AI ENGINE  ·  IMPACT + INACTIVITY + GPS + PACKET AGE  →  PRIORITY REVIEW",["LAST FIX|Available · demo","EVIDENCE|2 indicators","DATA AGE|Displayed","ACTION|Verify location"]],
+["HUMAN-LED RESCUE","Operator mengoordinasikan penyelamatan","Operator meninjau bukti, memverifikasi alert, memilih tim, dan mendokumentasikan hasil pemeriksaan lapangan.","HUMAN VERIFICATION","green","AI tidak menggantikan tim penyelamat. Otorisasi pengerahan tetap pada operator manusia.","COMMAND CENTER  →  VERIFY ALERT  →  ASSIGN TEAM  →  FIELD UPDATE",["OPERATOR|Review required","INCIDENT|Pending verify","RESCUE TEAM|Not assigned","AUDIT LOG|Demo enabled"]]
+];
+let actIndex=0;
+function drawAct(){
+ const a=demoActs[actIndex];$("#stageKicker").textContent="BABAK 0"+(actIndex+1)+" / 05 · "+a[0];$("#stageTitle").textContent=a[1];$("#stageDesc").textContent=a[2];$("#stageState").textContent=a[3];$("#stageState").className="pill "+a[4];$("#stageNarration").textContent=a[5];$("#stageVisual").textContent=a[6];
+ $("#stageEvidence").innerHTML=a[7].map(x=>{const p=x.split("|");return "<div><small>"+p[0]+"</small><b>"+p[1]+"</b></div>"}).join("");
+ $("#stageProgress").style.width=((actIndex+1)*20)+"%";
+ $$("#stageTabs .stage-tab").forEach((b,i)=>b.classList.toggle("active",i===actIndex));
+ $("#stageSequence").innerHTML=demoActs.map((x,i)=>'<div class="seq-item '+(i===actIndex?"current":i<actIndex?"complete":"")+'"><i>0'+(i+1)+'</i><span><b>'+x[0]+'</b><small>'+x[1]+'</small></span><em>'+(i<actIndex?"DONE":i===actIndex?"ACTIVE":"WAIT")+'</em></div>').join("");
+ $("#stagePrev").disabled=actIndex===0;$("#stageAdvance").textContent=actIndex===4?"Restart scenario ↻":"Run next event →";$("#stageNext").textContent=actIndex===4?"Restart ↻":"Next act →";
+}
+function setAct(i){actIndex=Math.max(0,Math.min(4,i));drawAct();}
+$("#stageNext").addEventListener("click",()=>setAct(actIndex===4?0:actIndex+1));$("#stageAdvance").addEventListener("click",()=>setAct(actIndex===4?0:actIndex+1));$("#stagePrev").addEventListener("click",()=>setAct(actIndex-1));$("#stageReset").addEventListener("click",()=>setAct(0));
+$$("#stageTabs .stage-tab").forEach(b=>b.addEventListener("click",()=>setAct(+b.dataset.stage)));
+const priorGo=go;go=function(v){priorGo(v);if(v==="simulation")drawAct();if(v==="overview"&&rescueMap)setTimeout(()=>rescueMap.invalidateSize(),150);};drawAct();
