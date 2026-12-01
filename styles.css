@@ -52,3 +52,15 @@
 .selected-hiker-call{margin-top:8px;color:#8497ad;font:8px var(--mono)}
 .selected-hiker-call strong{color:var(--cyan);font-weight:500}
 @media(max-width:520px){.hiker-call-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Floating Live Operations chat popup */
+.live-workspace{grid-template-columns:1fr!important}
+.live-chat-panel{position:fixed!important;right:24px;bottom:86px;width:min(410px,calc(100vw - 32px));max-height:min(78vh,760px);overflow:auto;z-index:30;box-shadow:0 18px 60px #0009;border:1px solid #3b6074;display:none;padding:14px;background:#0d1928}
+body.chat-open .live-chat-panel{display:block;animation:chatPop .18s ease-out}
+.chat-launcher{position:fixed;right:24px;bottom:22px;z-index:31;display:flex;align-items:center;gap:9px;padding:13px 17px;border:1px solid #398d83;border-radius:28px;background:linear-gradient(135deg,#176b68,#164a5c);color:#eafffb;font:800 10px var(--font);letter-spacing:.7px;box-shadow:0 8px 28px #0008;cursor:pointer}
+.launcher-icon{font-size:17px}.chat-launcher b{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#e34e61;color:white;font:800 9px var(--mono)}
+.chat-head-actions{display:flex;align-items:center;gap:8px}.chat-close{width:27px;height:27px;border:1px solid #385066;border-radius:6px;background:#14283a;color:#dceaf4;font-size:19px;cursor:pointer}
+.live-chat-panel .chat-messages{max-height:190px;min-height:125px;overflow:auto}
+.live-chat-panel #simGateway{margin:8px 0!important}
+@keyframes chatPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){.live-chat-panel{right:10px;bottom:76px;width:calc(100vw - 20px);max-height:78vh}.chat-launcher{right:14px;bottom:14px;padding:12px 15px}.live-chat-panel .chat-messages{max-height:150px}}
