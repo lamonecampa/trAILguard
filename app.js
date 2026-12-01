@@ -8,7 +8,14 @@ const hikers=[
 ["TG-021","Reporting","Walking","Trail sector B","76%","14:35:44","ok"],
 ["TG-008","Delayed","Unknown","Last known · stale","18%","14:22:04","delay"],
 ["TG-013","Reporting","Resting","Basecamp route","64%","14:35:20","ok"],
-["TG-019","Offline","No recent telemetry","Unavailable","—","13:58:02","delay"]
+["TG-019","Offline","No recent telemetry","Unavailable","—","13:58:02","delay"],
+
+["TG-031","Reporting","Walking","Trail sector C","88%","14:36:02","ok"],
+["TG-032","Reporting","Resting","Trail sector D","76%","14:35:58","ok"],
+["TG-033","Delayed","Unknown","Last known · stale","42%","14:29:12","delay"],
+["TG-034","Reporting","Climbing","Upper trail","69%","14:36:05","ok"],
+["TG-035","Reporting","Walking","Ridge sector","93%","14:36:08","ok"],
+["TG-036","Reporting","Walking","Descent sector","81%","14:36:11","ok"]
 ];
 function renderHikers(q=""){ $("#hikerRows").innerHTML=hikers.filter(x=>x[0].toLowerCase().includes(q.toLowerCase())).map(x=>`<tr><td><b>${x[0]}</b></td><td><span class="status ${x[6]}">${x[1]}</span></td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td></tr>`).join("");}renderHikers();
 $("#search").addEventListener("input",e=>renderHikers(e.target.value));
@@ -47,6 +54,13 @@ function initTerrainMap(){
  L.polyline(route,{color:"#52d9b2",weight:4,opacity:.9,dashArray:"7 7"}).addTo(rescueMap).bindPopup(tgPopup("Illustrative hiking route","Sample route geometry for the interface demo.","NOT SURVEYED"));
  L.polyline(route.slice(0,5),{color:"#ff6472",weight:5,opacity:.9}).addTo(rescueMap);
  const hikers=[{id:"TG-017",pos:[-7.932,112.444],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:35:52 demo"},{id:"TG-021",pos:[-7.913,112.469],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:35:44 demo"},{id:"TG-024",pos:[-7.925,112.455],label:"!",kind:"alert",desc:"Potential emergency · impact + inactivity",time:"14:36:18 demo"}];
+
+ {id:"TG-031",pos:[-7.941,112.438],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:36:02 demo"},
+ {id:"TG-032",pos:[-7.936,112.442],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:35:58 demo"},
+ {id:"TG-033",pos:[-7.929,112.452],label:"H",kind:"delayed",desc:"Hiker · Delayed · last known position",time:"14:29:12 demo"},
+ {id:"TG-034",pos:[-7.921,112.457],label:"H",kind:"",desc:"Hiker · Reporting · climbing",time:"14:36:05 demo"},
+ {id:"TG-035",pos:[-7.913,112.469],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:36:08 demo"},
+ {id:"TG-036",pos:[-7.905,112.477],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:36:11 demo"}
  hikers.forEach(h=>{mapMarkers[h.id]=L.marker(h.pos,{icon:tgIcon(h.kind,h.label)}).addTo(rescueMap).bindPopup(tgPopup(h.id,h.desc,h.time+" · illustrative position"));});
  [{id:"R-01",pos:[-7.939,112.438]},{id:"R-02",pos:[-7.930,112.449]},{id:"R-03",pos:[-7.919,112.461]},{id:"R-04",pos:[-7.908,112.474]}].forEach(r=>L.marker(r.pos,{icon:tgIcon("relay","R")}).addTo(rescueMap).bindPopup(tgPopup(r.id,"LoRa relay node","Illustrative network node")));
  L.marker([-7.947,112.425],{icon:tgIcon("gateway","GW")}).addTo(rescueMap).bindPopup(tgPopup("Basecamp Gateway","Local command gateway","Illustrative placement"));
