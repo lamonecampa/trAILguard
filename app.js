@@ -31,3 +31,30 @@ $("#falseAlarm").addEventListener("click",()=>{$("#rescueStatus").textContent="F
 $("#trigger").addEventListener("click",()=>{$("#alert").style.display="flex";$("#alertCount").textContent="01";$("#alertMarker").style.display="block";toast("Simulated emergency event generated for TG-024.");});
 $("#reset").addEventListener("click",()=>{$("#alert").style.display="none";$("#alertCount").textContent="00";$("#alertMarker").style.display="none";$("#rescueStatus").textContent="NO ACTIVE INCIDENT";$("#statusPill").textContent="NO ACTIVE ALERT";toast("Demo scenario reset.");});
 $("#export").addEventListener("click",()=>{const csv=[["time","event_id","source","description","status"],...events].map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="trailguard-demo-events.csv";a.click();URL.revokeObjectURL(a.href);});
+
+/* Leaflet map. All demo coordinates and route geometries below are illustrative, not surveyed. */
+let rescueMap,mapLayers={},mapMarkers={};
+function tgIcon(kind,label){return L.divIcon({className:"tg-div-icon",html:'<div class="tg-pin '+kind+'">'+label+'</div>',iconSize:[30,30],iconAnchor:[15,15]});}
+function tgPopup(title,desc,meta){return '<div class="map-popup"><strong>'+title+'</strong><br>'+desc+'<br><small>'+meta+'</small></div>';}
+function initTerrainMap(){
+ const el=document.getElementById("terrainMap");if(!el||!window.L||rescueMap)return;
+ rescueMap=L.map("terrainMap",{zoomControl:true,scrollWheelZoom:true}).setView([-7.925,112.455],13);
+ mapLayers.topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Tiles © OpenTopoMap'});
+ mapLayers.street=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+ mapLayers.satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:'Tiles © Esri'});
+ mapLayers.topo.addTo(rescueMap);
+ const route=[[-7.947,112.425],[-7.941,112.438],[-7.933,112.444],[-7.929,112.452],[-7.921,112.457],[-7.913,112.469],[-7.905,112.477]];
+ L.polyline(route,{color:"#52d9b2",weight:4,opacity:.9,dashArray:"7 7"}).addTo(rescueMap).bindPopup(tgPopup("Illustrative hiking route","Sample route geometry for the interface demo.","NOT SURVEYED"));
+ L.polyline(route.slice(0,5),{color:"#ff6472",weight:5,opacity:.9}).addTo(rescueMap);
+ const hikers=[{id:"TG-017",pos:[-7.932,112.444],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:35:52 demo"},{id:"TG-021",pos:[-7.913,112.469],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:35:44 demo"},{id:"TG-024",pos:[-7.925,112.455],label:"!",kind:"alert",desc:"Potential emergency · impact + inactivity",time:"14:36:18 demo"}];
+ hikers.forEach(h=>{mapMarkers[h.id]=L.marker(h.pos,{icon:tgIcon(h.kind,h.label)}).addTo(rescueMap).bindPopup(tgPopup(h.id,h.desc,h.time+" · illustrative position"));});
+ [{id:"R-01",pos:[-7.939,112.438]},{id:"R-02",pos:[-7.930,112.449]},{id:"R-03",pos:[-7.919,112.461]},{id:"R-04",pos:[-7.908,112.474]}].forEach(r=>L.marker(r.pos,{icon:tgIcon("relay","R")}).addTo(rescueMap).bindPopup(tgPopup(r.id,"LoRa relay node","Illustrative network node")));
+ L.marker([-7.947,112.425],{icon:tgIcon("gateway","GW")}).addTo(rescueMap).bindPopup(tgPopup("Basecamp Gateway","Local command gateway","Illustrative placement"));
+ L.circle([-7.925,112.455],{radius:280,color:"#ff6472",weight:1,fillColor:"#ff6472",fillOpacity:.09,dashArray:"5 6"}).addTo(rescueMap).bindPopup("Illustrative alert vicinity · not a validated search area");
+ document.querySelectorAll(".map-layer").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".map-layer").forEach(x=>x.classList.toggle("active",x===btn));Object.values(mapLayers).forEach(layer=>rescueMap.removeLayer(layer));mapLayers[btn.dataset.layer].addTo(rescueMap);}));
+ const alertMarker=document.getElementById("alertMarker");if(alertMarker)alertMarker.addEventListener("click",()=>{rescueMap.setView(hikers[2].pos,15);mapMarkers["TG-024"].openPopup();});
+ setTimeout(()=>rescueMap.invalidateSize(),250);
+}
+const originalGo=go;
+go=function(v){originalGo(v);if(v==="overview")setTimeout(()=>{initTerrainMap();if(rescueMap)rescueMap.invalidateSize();},150);};
+document.addEventListener("DOMContentLoaded",()=>setTimeout(initTerrainMap,200));
