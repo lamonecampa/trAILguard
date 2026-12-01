@@ -43,13 +43,25 @@ $("#export").addEventListener("click",()=>{const csv=[["time","event_id","source
 let rescueMap,mapLayers={},mapMarkers={};
 function tgIcon(kind,label){return L.divIcon({className:"tg-div-icon",html:'<div class="tg-pin '+kind+'">'+label+'</div>',iconSize:[30,30],iconAnchor:[15,15]});}
 function tgPopup(title,desc,meta){return '<div class="map-popup"><strong>'+title+'</strong><br>'+desc+'<br><small>'+meta+'</small></div>';}
+let selectedHikerId=null;
 function selectHikerTarget(id,focusMap=true){
  const label=document.querySelector('[data-hiker-target="'+id+'"]');
  if(!label)return;
+ selectedHikerId=id;
+ const cfg=window.TG_CONFIG||(window.TG_CONFIG={});
+ cfg.selectedDevice=id;
  document.querySelectorAll(".hiker-call-btn").forEach(b=>b.classList.toggle("active",b===label));
  const selected=document.getElementById("selectedCallHiker");
- if(selected)selected.textContent=id+" · "+(label.textContent.trim().split("·").pop().trim());
+ if(selected)selected.textContent=id+" · "+label.textContent.trim().split("·").slice(1).join("·").replace(/ALERT|DELAYED/g,"").trim();
+ const input=document.getElementById("chatInput");
+ if(input)input.placeholder="Pesan khusus untuk "+id+"…";
+ const context=document.querySelector(".chat-context");
+ if(context){const old=context.querySelector(".chat-target");if(old)old.remove();const target=document.createElement("small");target.className="chat-target";target.textContent="Target pesan & panggilan: "+id;context.append(target);}
  if(focusMap&&rescueMap&&mapMarkers[id]){rescueMap.setView(mapMarkers[id].getLatLng(),15,{animate:true});mapMarkers[id].openPopup();}
+ const chat=document.querySelector(".live-chat-panel");
+ if(chat){chat.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>input?.focus({preventScroll:true}),350);}
+ const callStatus=document.getElementById("callStatus");
+ if(callStatus)callStatus.textContent="Target panggilan: "+id+" · tekan Panggil pendaki untuk menghubungi";
 }
 function initTerrainMap(){
  const el=document.getElementById("terrainMap");if(!el||!window.L||rescueMap)return;
@@ -125,7 +137,7 @@ async function tgSignal(m){if(m.type==="call.answer"&&peer){await peer.setRemote
 function endPeer(send=true){if(send)tgSend({type:"call.end",call_id:callId});if(localStream)localStream.getTracks().forEach(t=>t.stop());if(peer)peer.close();peer=null;localStream=null;callId=null;const a=document.getElementById("remoteAudio");if(a)a.srcObject=null;const s=document.getElementById("callStatus");if(s)s.textContent="Panggilan suara belum aktif";document.getElementById("startCall").disabled=false;document.getElementById("endCall").disabled=true;}
 function tgReceive(m){if(!m||typeof m!=="object")return;switch(m.type){case"chat.message":tgAppendChat(m);break;case"telemetry":tgUpdateTelemetry(m);break;case"sos.trigger":case"call.request":tgShowCommand(m);break;case"call.accept":if(callId&&m.call_id===callId)startPeer(true);break;case"call.offer":case"call.answer":case"call.ice":case"call.end":tgSignal(m).catch(e=>tgToast("Signalling error: "+e.message));break;case"call.status":tgToast("Status panggilan: "+(m.status||"updated"));break;case"sos.ack":tgToast("SOS acknowledgement diterima");break;case"gateway.status":tgStatus(m.message||"Gateway online",m.connected!==false);break;}}
 function tgConnect(){const cfg=tgConfig();if(!cfg.wsUrl){tgStatus("Gateway WebSocket belum dikonfigurasi · mode lokal");return;}try{tgSocket=new WebSocket(cfg.wsUrl);tgSocket.onopen=()=>{tgStatus("Terhubung ke server basecamp · menunggu wearable",true);tgSocket.send(JSON.stringify({type:"basecamp.hello",client:"trailguard-web",timestamp:iso()}));};tgSocket.onclose=()=>{tgStatus("Gateway terputus · mencoba sambung ulang");clearTimeout(tgReconnect);tgReconnect=setTimeout(tgConnect,3000);};tgSocket.onerror=()=>tgStatus("Gangguan koneksi gateway");tgSocket.onmessage=e=>{try{tgReceive(JSON.parse(e.data));}catch(err){console.warn("Invalid gateway event",err);}};}catch(e){tgStatus("WebSocket gagal dibuat");}}
-const form=document.getElementById("chatForm");if(form)form.addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("chatInput"),text=input.value.trim();if(!text)return;const msg={type:"chat.message",device_id:tgConfig().selectedDevice||"TG-024",message_id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),sender:"basecamp",text,timestamp:iso()};if(tgSend(msg)){tgAppendChat(msg);input.value="";}});
+const form=document.getElementById("chatForm");if(form)form.addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("chatInput"),text=input.value.trim();if(!text)return;const msg={type:"chat.message",device_id:selectedHikerId||tgConfig().selectedDevice||"TG-024",message_id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),sender:"basecamp",text,timestamp:iso()};if(tgSend(msg)){tgAppendChat(msg);input.value="";}});
 document.getElementById("startCall")?.addEventListener("click",async()=>{callId="CALL-"+Date.now();if(tgSend({type:"call.request",call_id:callId,device_id:tgConfig().selectedDevice||"TG-024",sender:"basecamp"})){const s=document.getElementById("callStatus");if(s)s.textContent="Meminta pendaki menerima panggilan…";}});
 document.getElementById("endCall")?.addEventListener("click",()=>endPeer(true));
 window.addEventListener("trailguard:wearable-message",e=>tgReceive(e.detail));
