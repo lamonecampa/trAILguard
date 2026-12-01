@@ -33,7 +33,21 @@
   <div class="chat-message outgoing"><small>BASECAMP OPERATOR · 14:36</small><p>Terima. Pertahankan posisi aman dan tunggu verifikasi lokasi.</p></div>
   <div class="chat-message incoming"><small>RESCUE ALPHA · 14:37</small><p>Copy. Radio LoRa relay masih terpantau.</p></div>
  </div>
- <form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="Ketik pesan koordinasi..." aria-label="Pesan koordinasi"><button class="btn primary" type="submit">Kirim ↗</button></form><div class="call-controls"><button class="btn ghost" id="startCall" type="button">☎ Panggil pendaki</button><button class="btn danger" id="endCall" type="button" disabled>■ Akhiri panggilan</button><span id="callStatus">Panggilan suara WebRTC · belum aktif</span></div><audio id="remoteAudio" autoplay playsinline></audio><div class="incoming-commands"><b>PERMINTAAN DARI WEARABLE</b><div id="incomingCommandList"><div class="empty-command">Belum ada permintaan SOS atau panggilan masuk.</div></div></div>
+ <form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="Ketik pesan koordinasi..." aria-label="Pesan koordinasi"><button class="btn primary" type="submit">Kirim ↗</button></form><div class="call-controls"><button class="btn ghost" id="startCall" type="button">☎ Panggil pendaki</button><button class="btn danger" id="endCall" type="button" disabled>■ Akhiri panggilan</button><span id="callStatus">Panggilan suara WebRTC · belum aktif</span></div><div class="hiker-call-picker" aria-label="Pilih pendaki untuk panggilan">
+ <div class="hiker-call-picker-head"><b>PILIH PENDAKI</b><small>Tekan nama untuk memilih target panggilan dan fokus peta</small></div>
+ <div class="hiker-call-buttons">
+  <button type="button" class="hiker-call-btn" data-hiker-target="TG-017">TG-017 · P1</button>
+  <button type="button" class="hiker-call-btn" data-hiker-target="TG-008">TG-008 · P2</button>
+  <button type="button" class="hiker-call-btn is-alert" data-hiker-target="TG-024">TG-024 · P3 <i>ALERT</i></button>
+  <button type="button" class="hiker-call-btn" data-hiker-target="TG-031">TG-031 · P4</button>
+  <button type="button" class="hiker-call-btn" data-hiker-target="TG-032">TG-032 · P5</button>
+  <button type="button" class="hiker-call-btn is-delayed" data-hiker-target="TG-033">TG-033 · P6 <i>DELAYED</i></button>
+  <button type="button" class="hiker-call-btn" data-hiker-target="TG-034">TG-034 · P7</button>
+  <button type="button" class="hiker-call-btn" data-hiker-target="TG-035">TG-035 · P8</button>
+  <button type="button" class="hiker-call-btn" data-hiker-target="TG-036">TG-036 · P9</button>
+ </div>
+ <div class="selected-hiker-call">Target terpilih: <strong id="selectedCallHiker">Belum dipilih</strong></div>
+</div><audio id="remoteAudio" autoplay playsinline></audio><div class="incoming-commands"><b>PERMINTAAN DARI WEARABLE</b><div id="incomingCommandList"><div class="empty-command">Belum ada permintaan SOS atau panggilan masuk.</div></div></div>
  <div class="panel-footnote">Chat ini dapat memakai WebSocket gateway ketika server lokal dikonfigurasi. Pesan dianggap terkirim hanya setelah server menerima dan memberi ACK.</div>
 </section>
 </div>
