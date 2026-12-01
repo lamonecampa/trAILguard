@@ -53,15 +53,18 @@ function initTerrainMap(){
  const route=[[-7.947,112.425],[-7.941,112.438],[-7.933,112.444],[-7.929,112.452],[-7.921,112.457],[-7.913,112.469],[-7.905,112.477]];
  L.polyline(route,{color:"#52d9b2",weight:4,opacity:.9,dashArray:"7 7"}).addTo(rescueMap).bindPopup(tgPopup("Illustrative hiking route","Sample route geometry for the interface demo.","NOT SURVEYED"));
  L.polyline(route.slice(0,5),{color:"#ff6472",weight:5,opacity:.9}).addTo(rescueMap);
- const hikers=[{id:"TG-017",pos:[-7.932,112.444],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:35:52 demo"},{id:"TG-021",pos:[-7.913,112.469],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:35:44 demo"},{id:"TG-024",pos:[-7.925,112.455],label:"!",kind:"alert",desc:"Potential emergency · impact + inactivity",time:"14:36:18 demo"}];
-
- {id:"TG-031",pos:[-7.941,112.438],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:36:02 demo"},
- {id:"TG-032",pos:[-7.936,112.442],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:35:58 demo"},
- {id:"TG-033",pos:[-7.929,112.452],label:"H",kind:"delayed",desc:"Hiker · Delayed · last known position",time:"14:29:12 demo"},
- {id:"TG-034",pos:[-7.921,112.457],label:"H",kind:"",desc:"Hiker · Reporting · climbing",time:"14:36:05 demo"},
- {id:"TG-035",pos:[-7.913,112.469],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:36:08 demo"},
- {id:"TG-036",pos:[-7.905,112.477],label:"H",kind:"",desc:"Hiker · Reporting",time:"14:36:11 demo"}
- hikers.forEach(h=>{mapMarkers[h.id]=L.marker(h.pos,{icon:tgIcon(h.kind,h.label)}).addTo(rescueMap).bindPopup(tgPopup(h.id,h.desc,h.time+" · illustrative position"));});
+ const mapHikers=[
+  {id:"TG-017",pos:[-7.932,112.444],label:"H",kind:"",desc:"Hiker · LIVE · Walking",time:"14:35:52 demo"},
+  {id:"TG-008",pos:[-7.918,112.448],label:"H",kind:"delayed",desc:"Hiker · DELAYED · Resting · last known position",time:"14:22:04 demo"},
+  {id:"TG-024",pos:[-7.925,112.455],label:"!",kind:"alert",desc:"Potential emergency · impact + inactivity",time:"14:36:18 demo"},
+  {id:"TG-031",pos:[-7.941,112.438],label:"H",kind:"",desc:"Hiker · LIVE · Walking",time:"14:36:02 demo"},
+  {id:"TG-032",pos:[-7.936,112.442],label:"H",kind:"",desc:"Hiker · LIVE · Resting",time:"14:35:58 demo"},
+  {id:"TG-033",pos:[-7.929,112.452],label:"H",kind:"delayed",desc:"Hiker · DELAYED · Unknown · last known position",time:"14:29:12 demo"},
+  {id:"TG-034",pos:[-7.921,112.457],label:"H",kind:"",desc:"Hiker · LIVE · Climbing",time:"14:36:05 demo"},
+  {id:"TG-035",pos:[-7.913,112.469],label:"H",kind:"",desc:"Hiker · LIVE · Walking",time:"14:36:08 demo"},
+  {id:"TG-036",pos:[-7.905,112.477],label:"H",kind:"",desc:"Hiker · LIVE · Walking",time:"14:36:11 demo"}
+ ];
+ mapHikers.forEach(h=>{mapMarkers[h.id]=L.marker(h.pos,{icon:tgIcon(h.kind,h.label)}).addTo(rescueMap).bindPopup(tgPopup(h.id,h.desc,h.time+" · illustrative position"));});
  [{id:"R-01",pos:[-7.939,112.438]},{id:"R-02",pos:[-7.930,112.449]},{id:"R-03",pos:[-7.919,112.461]},{id:"R-04",pos:[-7.908,112.474]}].forEach(r=>L.marker(r.pos,{icon:tgIcon("relay","R")}).addTo(rescueMap).bindPopup(tgPopup(r.id,"LoRa relay node","Illustrative network node")));
  L.marker([-7.947,112.425],{icon:tgIcon("gateway","GW")}).addTo(rescueMap).bindPopup(tgPopup("Basecamp Gateway","Local command gateway","Illustrative placement"));
  L.circle([-7.925,112.455],{radius:280,color:"#ff6472",weight:1,fillColor:"#ff6472",fillOpacity:.09,dashArray:"5 6"}).addTo(rescueMap).bindPopup("Illustrative alert vicinity · not a validated search area");
