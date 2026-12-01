@@ -43,6 +43,14 @@ $("#export").addEventListener("click",()=>{const csv=[["time","event_id","source
 let rescueMap,mapLayers={},mapMarkers={};
 function tgIcon(kind,label){return L.divIcon({className:"tg-div-icon",html:'<div class="tg-pin '+kind+'">'+label+'</div>',iconSize:[30,30],iconAnchor:[15,15]});}
 function tgPopup(title,desc,meta){return '<div class="map-popup"><strong>'+title+'</strong><br>'+desc+'<br><small>'+meta+'</small></div>';}
+function selectHikerTarget(id,focusMap=true){
+ const label=document.querySelector('[data-hiker-target="'+id+'"]');
+ if(!label)return;
+ document.querySelectorAll(".hiker-call-btn").forEach(b=>b.classList.toggle("active",b===label));
+ const selected=document.getElementById("selectedCallHiker");
+ if(selected)selected.textContent=id+" · "+(label.textContent.trim().split("·").pop().trim());
+ if(focusMap&&rescueMap&&mapMarkers[id]){rescueMap.setView(mapMarkers[id].getLatLng(),15,{animate:true});mapMarkers[id].openPopup();}
+}
 function initTerrainMap(){
  const el=document.getElementById("terrainMap");if(!el||!window.L||rescueMap)return;
  rescueMap=L.map("terrainMap",{zoomControl:true,scrollWheelZoom:true}).setView([-7.925,112.455],13);
@@ -65,6 +73,10 @@ function initTerrainMap(){
   {id:"TG-036",pos:[-7.905,112.477],label:"H",kind:"",desc:"Hiker · LIVE · Walking",time:"14:36:11 demo"}
  ];
  mapHikers.forEach(h=>{mapMarkers[h.id]=L.marker(h.pos,{icon:tgIcon(h.kind,h.label)}).addTo(rescueMap).bindPopup(tgPopup(h.id,h.desc,h.time+" · illustrative position"));});
+ document.querySelectorAll("[data-hiker-target]").forEach(btn=>btn.addEventListener("click",()=>selectHikerTarget(btn.dataset.hikerTarget,true)));
+ mapHikers.forEach(h=>mapMarkers[h.id].on("click",()=>selectHikerTarget(h.id,false)));
+ const allHikerBounds=L.latLngBounds(mapHikers.map(h=>h.pos));
+ rescueMap.fitBounds(allHikerBounds.pad(.18),{padding:[18,18],maxZoom:13});
  [{id:"R-01",pos:[-7.939,112.438]},{id:"R-02",pos:[-7.930,112.449]},{id:"R-03",pos:[-7.919,112.461]},{id:"R-04",pos:[-7.908,112.474]}].forEach(r=>L.marker(r.pos,{icon:tgIcon("relay","R")}).addTo(rescueMap).bindPopup(tgPopup(r.id,"LoRa relay node","Illustrative network node")));
  L.marker([-7.947,112.425],{icon:tgIcon("gateway","GW")}).addTo(rescueMap).bindPopup(tgPopup("Basecamp Gateway","Local command gateway","Illustrative placement"));
  L.circle([-7.925,112.455],{radius:280,color:"#ff6472",weight:1,fillColor:"#ff6472",fillOpacity:.09,dashArray:"5 6"}).addTo(rescueMap).bindPopup("Illustrative alert vicinity · not a validated search area");
