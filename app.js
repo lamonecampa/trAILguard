@@ -79,3 +79,7 @@ function setAct(i){actIndex=Math.max(0,Math.min(4,i));drawAct();}
 $("#stageNext").addEventListener("click",()=>setAct(actIndex===4?0:actIndex+1));$("#stageAdvance").addEventListener("click",()=>setAct(actIndex===4?0:actIndex+1));$("#stagePrev").addEventListener("click",()=>setAct(actIndex-1));$("#stageReset").addEventListener("click",()=>setAct(0));
 $$("#stageTabs .stage-tab").forEach(b=>b.addEventListener("click",()=>setAct(+b.dataset.stage)));
 const priorGo=go;go=function(v){priorGo(v);if(v==="simulation")drawAct();if(v==="overview"&&rescueMap)setTimeout(()=>rescueMap.invalidateSize(),150);};drawAct();
+
+/* Basecamp chat prototype: local UI only; no remote delivery until chat backend is connected. */
+const chatForm=document.getElementById("chatForm");
+if(chatForm){chatForm.addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("chatInput");const value=input.value.trim();if(!value)return;const row=document.createElement("div");row.className="chat-message outgoing";const meta=document.createElement("small");meta.textContent="BASECAMP OPERATOR · "+clock();const body=document.createElement("p");body.textContent=value;row.append(meta,body);const messages=document.getElementById("chatMessages");messages.appendChild(row);messages.scrollTop=messages.scrollHeight;input.value="";});}
