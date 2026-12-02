@@ -185,6 +185,8 @@ gwUi();
 /* Floating chat launcher controls */
 (function(){
  const launcher=document.getElementById("chatLauncher"),panel=document.getElementById("liveChatPopup"),close=document.getElementById("chatClose"),badge=document.getElementById("chatUnread");
+ // Keep the floating chat outside every navigable .page section so it remains available on all views.
+ if(panel && panel.parentElement!==document.body) document.body.appendChild(panel);
  if(!launcher||!panel)return;
  let unread=0;
  function setOpen(open){document.body.classList.toggle("chat-open",open);launcher.setAttribute("aria-expanded",String(open));if(open){unread=0;if(badge){badge.hidden=true;badge.textContent="0";}setTimeout(()=>document.getElementById("chatInput")?.focus(),80);}}
