@@ -105,3 +105,12 @@ body.chat-open .live-chat-panel{display:block;animation:chatPop .18s ease-out}
 .ai-roster-table td{white-space:nowrap}
 .status.error{color:#ff9ca6;background:#4a202c;border:1px solid #773b49}
 @media(max-width:600px){.ai-roster-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-hiker-roster .panelhead{align-items:flex-start}.ai-roster-table{min-width:560px}}
+
+
+/* Three orthogonal status dimensions: safety, connectivity, and device health */
+.roster-dimension{margin:13px 0}
+.roster-dimension>h3{font-size:10px;letter-spacing:.5px;color:#a9bacb;margin:0 0 7px}
+.ai-roster-counts.three{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.ai-roster-table{min-width:760px}
+.ai-roster-table td:nth-child(2),.ai-roster-table td:nth-child(3),.ai-roster-table td:nth-child(4){white-space:nowrap}
+@media(max-width:600px){.ai-roster-counts.three{grid-template-columns:repeat(3,minmax(0,1fr))}.roster-count{padding:9px 7px;align-items:flex-start;flex-direction:column}.roster-count b{font-size:18px}}
