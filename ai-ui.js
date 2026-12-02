@@ -27,6 +27,21 @@
     if(list){list.replaceChildren();(result.evidence||[]).forEach(item=>{const li=document.createElement("li");li.textContent=(item.sensor||"Sensor")+": "+(item.finding||item.status||"Evidence");list.append(li);});if(!list.children.length){const li=document.createElement("li");li.textContent="Tidak ada evidence yang dikirim model.";list.append(li);}}
     set("aiDecisionText", result.explanation || "Model mengirim hasil tanpa penjelasan.");
     set("aiOperatorAction", result.recommendation || "Tinjau bukti dan verifikasi kondisi pendaki.");
+    // Populate the AI Intelligence assessment and evidence timeline from this exact result.
+    const tone=result.status==="EMERGENCY"?"red":result.status==="WARNING"?"amber":result.status==="NORMAL"?"green":"amber";
+    const label=result.status==="EMERGENCY"?"HIGH":result.status==="WARNING"?"ELEVATED":result.status==="NORMAL"?"NORMAL":result.status==="DATA_FAULT"?"DATA FAULT":"UNKNOWN";
+    set("aiRiskLevel",label);
+    set("aiRiskDescription",(result.classification||"Assessment")+" · "+(result.simulation?"SIMULATED OUTPUT":result.engine_state||"INFERENCE"));
+    set("aiRiskIcon",result.status==="EMERGENCY"?"!":result.status==="WARNING"?"!":"·");
+    const riskBar=$("aiRiskBar"); if(riskBar){riskBar.style.width=result.anomaly_score==null?"0%":Math.max(0,Math.min(100,Number(result.anomaly_score)*100))+"%";riskBar.style.background=result.status==="EMERGENCY"?"#ef6475":result.status==="WARNING"?"#e9b85e":"#58c9a5";}
+    set("aiRiskNote",result.anomaly_score==null?"Skor anomali tidak tersedia untuk skenario ini.": "Skor anomali ilustratif: "+Number(result.anomaly_score).toFixed(3)+" · bukan probabilitas kecelakaan.");
+    badge("aiEventStatus",result.engine_state||"RESULT RECEIVED",tone);
+    set("aiTimelineDevice",result.device_id||"--");
+    const liveEvidence=$("aiLiveEvidence"); if(liveEvidence){liveEvidence.replaceChildren();(result.evidence||[]).forEach(item=>{const row=document.createElement("div");row.className="evidence";const name=document.createElement("span");name.textContent=item.sensor||"Sensor";const value=document.createElement("b");value.textContent=item.finding||item.status||"Evidence";value.className=item.valid===false?"ambertxt":"greentxt";row.append(name,value);liveEvidence.append(row);});if(!liveEvidence.children.length)liveEvidence.textContent="Tidak ada evidence pada hasil ini.";}
+    set("aiLiveRecommendation",result.recommendation||"Verifikasi oleh operator diperlukan.");
+    set("aiDecisionTransparency",result.explanation||"Hasil harus diverifikasi operator. Data simulasi bukan diagnosis atau konfirmasi kecelakaan.");
+    const timeline=$("aiLiveTimeline"); if(timeline){timeline.replaceChildren();const entries=(result.evidence||[]).map((item,index)=>({title:item.sensor||"Sensor",detail:item.finding||item.status||"Evidence",valid:item.valid!==false}));entries.push({title:"Assessment generated",detail:(result.classification||result.status||"UNKNOWN")+" · "+(result.simulation?"Simulation API":"AI inference"),valid:true});entries.forEach((entry,index)=>{const node=document.createElement("div");const dot=document.createElement("i");dot.className=entry.valid?(index===entries.length-1?"blue":"green"):"amber";const title=document.createElement("b");title.textContent=entry.title;const detail=document.createElement("small");detail.textContent=entry.detail;node.append(dot,title,detail);timeline.append(node);});}
+
     set("overviewAiDevice", "DEVICE "+(result.device_id||"--"));
     set("overviewAiStatus", result.status||"UNKNOWN");
     set("overviewAiSummary", result.explanation||"AI inference received.");
