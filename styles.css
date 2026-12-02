@@ -64,3 +64,53 @@ body.chat-open .live-chat-panel{display:block;animation:chatPop .18s ease-out}
 .live-chat-panel #simGateway{margin:8px 0!important}
 @keyframes chatPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:700px){.live-chat-panel{right:10px;bottom:76px;width:calc(100vw - 20px);max-height:78vh}.chat-launcher{right:14px;bottom:14px;padding:12px 15px}.live-chat-panel .chat-messages{max-height:150px}}
+
+
+/* Overview AI emergency analysis panel */
+.ai-overview-panel{margin-top:13px;border-color:#385064}
+.ai-overview-grid{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:16px}
+.ai-overview-status{padding:13px;border:1px solid #754c38;border-radius:7px;background:#38291f45}
+.ai-overview-status>small{display:block;color:#c5a98b;font:8px var(--mono);letter-spacing:.7px}
+.ai-overview-status>strong{display:block;color:var(--amber);font-size:27px;margin:8px 0 3px}
+.ai-overview-status>p{color:#c5cbd4;font-size:10px;line-height:1.5}
+.ai-overview-status .status{display:inline-block;font-size:7px;white-space:normal}
+.ai-overview-evidence h3,.ai-overview-quality h3{margin:0 0 7px}
+.ai-evidence-row,.ai-quality-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #26384b;color:#aebdcd;font-size:9px}
+.ai-evidence-row b{font:8px var(--mono);text-align:right}
+.ai-quality-row b{font:8px var(--mono)}
+.ai-overview-quality .muted{margin:9px 0 0}
+.ai-overview-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:13px;padding-top:11px;border-top:1px solid var(--line);color:#9eafc0;font-size:9px}
+@media(max-width:900px){.ai-overview-grid{grid-template-columns:1fr 1fr}.ai-overview-status{grid-column:1/-1}}
+@media(max-width:600px){.ai-overview-grid{grid-template-columns:1fr}.ai-overview-status{grid-column:auto}.ai-overview-footer{align-items:flex-start;flex-direction:column}}
+
+/* AI engine detail: live values are populated only from the AI API response */
+.ai-engine-detail{margin:13px 0}.ai-engine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.ai-engine-grid>div{background:#0b1725;border:1px solid #263a50;border-radius:7px;padding:10px;min-width:0}.ai-engine-grid small{display:block;color:#8297ad;font:8px var(--mono);letter-spacing:.5px}.ai-engine-grid b{display:block;margin-top:6px;font:700 11px var(--mono);overflow-wrap:anywhere}.ai-engine-columns{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:14px}.ai-engine-columns h3{font-size:11px}.ai-engine-columns p,.ai-engine-columns li{font-size:10px;line-height:1.6;color:#b4c3d2}.ai-engine-columns ul{padding-left:17px}.ai-disclaimer{display:block;color:#8297ad;font-size:8px;line-height:1.5;margin-top:12px}
+@media(max-width:700px){.ai-engine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-engine-columns{grid-template-columns:1fr}}
+
+
+/* Fleet-wide AI hiker status roster */
+.ai-hiker-roster{margin-top:13px}
+.ai-hiker-roster .panelhead p{margin:5px 0 0;font-size:9px}
+.ai-roster-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
+.roster-count{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border:1px solid #2c4055;border-radius:7px;background:#0b1725}
+.roster-count b{font:700 21px var(--mono)}
+.roster-count span{font:8px var(--mono);letter-spacing:.5px}
+.roster-count.ok b,.roster-count.ok span{color:#58c9a5}
+.roster-count.warning b,.roster-count.warning span{color:#f0bd62}
+.roster-count.delayed b,.roster-count.delayed span{color:#e0a35b}
+.roster-count.error b,.roster-count.error span{color:#ef7180}
+.ai-roster-filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.ai-roster-filters button{padding:7px 11px;border:1px solid #30465d;border-radius:5px;background:#101f30;color:#9fb2c6;font:8px var(--mono);cursor:pointer}
+.ai-roster-filters button.active{border-color:#55cfc2;background:#12363a;color:#b7fff0}
+.ai-roster-table td{white-space:nowrap}
+.status.error{color:#ff9ca6;background:#4a202c;border:1px solid #773b49}
+@media(max-width:600px){.ai-roster-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-hiker-roster .panelhead{align-items:flex-start}.ai-roster-table{min-width:560px}}
+
+
+/* Three orthogonal status dimensions: safety, connectivity, and device health */
+.roster-dimension{margin:13px 0}
+.roster-dimension>h3{font-size:10px;letter-spacing:.5px;color:#a9bacb;margin:0 0 7px}
+.ai-roster-counts.three{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.ai-roster-table{min-width:760px}
+.ai-roster-table td:nth-child(2),.ai-roster-table td:nth-child(3),.ai-roster-table td:nth-child(4){white-space:nowrap}
+@media(max-width:600px){.ai-roster-counts.three{grid-template-columns:repeat(3,minmax(0,1fr))}.roster-count{padding:9px 7px;align-items:flex-start;flex-direction:column}.roster-count b{font-size:18px}}

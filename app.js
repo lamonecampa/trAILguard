@@ -18,6 +18,33 @@ const hikers=[
 ["TG-036","Reporting","Walking","Descent sector","81%","14:36:11","ok"]
 ];
 function renderHikers(q=""){ $("#hikerRows").innerHTML=hikers.filter(x=>x[0].toLowerCase().includes(q.toLowerCase())).map(x=>`<tr><td><b>${x[0]}</b></td><td><span class="status ${x[6]}">${x[1]}</span></td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td></tr>`).join("");}renderHikers();
+window.TG_HIKERS=hikers;
+window.TG_AI_ROSTER_OVERRIDES=window.TG_AI_ROSTER_OVERRIDES||{};
+let aiRosterFilter="ALL";
+const rosterBase=h=>({
+ safety:h[6]==="alertstatus"?"WARNING":h[6]==="delay"?"UNKNOWN":"NORMAL",
+ communication:h[6]==="delay"?(h[1]==="Offline"?"OFFLINE":"DELAYED"):"LIVE",
+ health:h[1]==="Offline"?"UNKNOWN":parseInt(h[4],10)<=20?"DEGRADED":"HEALTHY"
+});
+function renderAiHikerRoster(){
+ const rows=$("#aiHikerRosterRows");if(!rows)return;
+ const records=hikers.map(h=>{
+  const base=rosterBase(h),override=window.TG_AI_ROSTER_OVERRIDES[h[0]]||{};
+  return {id:h[0],safety:override.safety||base.safety,communication:override.communication||base.communication,health:override.health||base.health,activity:h[2],battery:h[4],updated:h[5]};
+ });
+ const dimensions=[
+  {field:"safety",ids:{NORMAL:"rosterSafetyNormal",WARNING:"rosterSafetyWarning",EMERGENCY:"rosterSafetyEmergency"},values:["NORMAL","WARNING","EMERGENCY"]},
+  {field:"communication",ids:{LIVE:"rosterCommLive",DELAYED:"rosterCommDelayed",OFFLINE:"rosterCommOffline"},values:["LIVE","DELAYED","OFFLINE"]},
+  {field:"health",ids:{HEALTHY:"rosterDeviceHealthy",DEGRADED:"rosterDeviceDegraded",ERROR:"rosterDeviceError"},values:["HEALTHY","DEGRADED","ERROR"]}
+ ];
+ dimensions.forEach(d=>d.values.forEach(value=>{const el=document.getElementById(d.ids[value]);if(el)el.textContent=records.filter(r=>r[d.field]===value).length;}));
+ const visible=records.filter(r=>aiRosterFilter==="ALL"||r.safety===aiRosterFilter||r.communication===aiRosterFilter||r.health===aiRosterFilter);
+ const cls={NORMAL:"ok",HEALTHY:"ok",LIVE:"ok",WARNING:"alertstatus",DEGRADED:"delay",DELAYED:"delay",EMERGENCY:"error",OFFLINE:"error",ERROR:"error",UNKNOWN:"delay"};
+ rows.innerHTML=visible.map(r=>'<tr><td><b>'+r.id+'</b></td><td><span class="status '+(cls[r.safety]||"delay")+'">'+r.safety+'</span></td><td><span class="status '+(cls[r.communication]||"delay")+'">'+r.communication+'</span></td><td><span class="status '+(cls[r.health]||"delay")+'">'+r.health+'</span></td><td>'+r.activity+'</td><td>'+r.battery+'</td><td>'+r.updated+'</td></tr>').join("")||'<tr><td colspan="7">Tidak ada pendaki pada kategori ini.</td></tr>';
+}
+document.querySelectorAll("[data-roster-filter]").forEach(btn=>btn.addEventListener("click",()=>{aiRosterFilter=btn.dataset.rosterFilter;document.querySelectorAll("[data-roster-filter]").forEach(b=>b.classList.toggle("active",b===btn));renderAiHikerRoster();}));
+window.TG_RENDER_AI_ROSTER=renderAiHikerRoster;
+renderAiHikerRoster();
 $("#search").addEventListener("input",e=>renderHikers(e.target.value));
 const events=[
 ["14:36:18","EVT-024-05","LoRa Gateway","Emergency packet received via relay path","RECEIVED"],
@@ -144,7 +171,7 @@ function tgUpdateTelemetry(m){const loc=m.location||m.gps||m;const lat=Number(lo
 async function startPeer(offerer){const cfg=tgConfig();if(!cfg.rtc?.iceServers){tgToast("Konfigurasi WebRTC ICE belum tersedia.");return;}try{peer=new RTCPeerConnection({iceServers:cfg.rtc.iceServers});peer.onicecandidate=e=>{if(e.candidate)tgSend({type:"call.ice",call_id:callId,candidate:e.candidate});};peer.ontrack=e=>{const audio=document.getElementById("remoteAudio");if(audio)audio.srcObject=e.streams[0];};peer.onconnectionstatechange=()=>{const s=document.getElementById("callStatus");if(s)s.textContent="Audio: "+peer.connectionState;};localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));document.getElementById("endCall").disabled=false;document.getElementById("startCall").disabled=true;if(offerer){const offer=await peer.createOffer();await peer.setLocalDescription(offer);tgSend({type:"call.offer",call_id:callId,description:peer.localDescription});}}catch(e){tgToast("Mikrofon/WebRTC gagal: "+e.message);endPeer(false);}}
 async function tgSignal(m){if(m.type==="call.answer"&&peer){await peer.setRemoteDescription(m.description);return;}if(m.type==="call.offer"){callId=m.call_id;await startPeer(false);if(peer){await peer.setRemoteDescription(m.description);const answer=await peer.createAnswer();await peer.setLocalDescription(answer);tgSend({type:"call.answer",call_id:callId,description:peer.localDescription});}return;}if(m.type==="call.ice"&&peer&&m.candidate){try{await peer.addIceCandidate(m.candidate);}catch(e){console.warn("ICE candidate rejected",e);}}if(m.type==="call.end")endPeer(false);}
 function endPeer(send=true){if(send)tgSend({type:"call.end",call_id:callId});if(localStream)localStream.getTracks().forEach(t=>t.stop());if(peer)peer.close();peer=null;localStream=null;callId=null;const a=document.getElementById("remoteAudio");if(a)a.srcObject=null;const s=document.getElementById("callStatus");if(s)s.textContent="Panggilan suara belum aktif";document.getElementById("startCall").disabled=false;document.getElementById("endCall").disabled=true;}
-function tgReceive(m){if(!m||typeof m!=="object")return;gwObserve(m);switch(m.type){case"chat.message":tgAppendChat(m);break;case"telemetry":tgUpdateTelemetry(m);break;case"sos.trigger":case"call.request":tgShowCommand(m);break;case"call.accept":if(callId&&m.call_id===callId)startPeer(true);break;case"call.offer":case"call.answer":case"call.ice":case"call.end":tgSignal(m).catch(e=>tgToast("Signalling error: "+e.message));break;case"call.status":tgToast("Status panggilan: "+(m.status||"updated"));break;case"sos.ack":tgToast("SOS acknowledgement diterima");break;case"gateway.status":tgStatus(m.message||"Gateway online",m.connected!==false);break;}}
+function tgReceive(m){if(!m||typeof m!=="object")return;gwObserve(m);switch(m.type){case"chat.message":tgAppendChat(m);break;case"telemetry":tgUpdateTelemetry(m);break;case"sos.trigger":case"call.request":tgShowCommand(m);break;case"call.accept":if(callId&&m.call_id===callId)startPeer(false);break;case"call.reject":tgToast("Panggilan ditolak pendaki");endPeer(false);break;case"call.offer":case"call.answer":case"call.ice":case"call.end":tgSignal(m).catch(e=>tgToast("Signalling error: "+e.message));break;case"call.status":tgToast("Status panggilan: "+(m.status||"updated"));break;case"sos.ack":tgToast("SOS acknowledgement diterima");break;case"gateway.status":tgStatus(m.message||"Gateway online",m.connected!==false);break;}}
 function tgConnect(){const cfg=tgConfig();if(!cfg.wsUrl){tgStatus("Gateway WebSocket belum dikonfigurasi · mode lokal");return;}try{tgSocket=new WebSocket(cfg.wsUrl);tgSocket.onopen=()=>{tgStatus("Terhubung ke server basecamp · menunggu wearable",true);tgSocket.send(JSON.stringify({type:"basecamp.hello",client:"trailguard-web",timestamp:iso()}));};tgSocket.onclose=()=>{tgStatus("Gateway terputus · mencoba sambung ulang");clearTimeout(tgReconnect);tgReconnect=setTimeout(tgConnect,3000);};tgSocket.onerror=()=>tgStatus("Gangguan koneksi gateway");tgSocket.onmessage=e=>{try{tgReceive(JSON.parse(e.data));}catch(err){console.warn("Invalid gateway event",err);}};}catch(e){tgStatus("WebSocket gagal dibuat");}}
 const form=document.getElementById("chatForm");if(form)form.addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("chatInput"),text=input.value.trim();if(!text)return;const msg={type:"chat.message",device_id:selectedHikerId||tgConfig().selectedDevice||"TG-024",message_id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),sender:"basecamp",text,timestamp:iso()};if(tgSend(msg)){tgAppendChat(msg);input.value="";}});
 document.getElementById("startCall")?.addEventListener("click",async()=>{callId="CALL-"+Date.now();if(tgSend({type:"call.request",call_id:callId,device_id:tgConfig().selectedDevice||"TG-024",sender:"basecamp"})){const s=document.getElementById("callStatus");if(s)s.textContent="Meminta pendaki menerima panggilan…";}});
