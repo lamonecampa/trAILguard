@@ -15,8 +15,12 @@
   function render(result) {
     if(!result || typeof result!=="object") return;
     lastAssessment=result;
-    const rosterStatus=result.status==="NORMAL"?"OK":result.status==="WARNING"||result.status==="EMERGENCY"?"WARNING":result.status==="DATA_FAULT"?"ERROR":result.status==="UNKNOWN"||result.classification==="NETWORK_UNAVAILABLE"?"DELAYED":null;
-    if(result.device_id&&rosterStatus&&window.TG_AI_ROSTER_OVERRIDES){window.TG_AI_ROSTER_OVERRIDES[result.device_id]={status:rosterStatus,detail:result.classification||result.status};window.TG_RENDER_AI_ROSTER?.();}
+    // Keep safety assessment, transport freshness, and device health independent.
+    const safetyState=({NORMAL:"NORMAL",WARNING:"WARNING",EMERGENCY:"EMERGENCY",DATA_FAULT:"UNKNOWN",UNKNOWN:"UNKNOWN"})[result.status]||"UNKNOWN";
+    const communicationState=result.classification==="NETWORK_UNAVAILABLE"||result.communication_status==="OFFLINE"?"OFFLINE":Number(result.packet_age_seconds)>60?"DELAYED":result.communication_status==="DELAYED"?"DELAYED":result.packet_age_seconds!=null||result.communication_status==="LIVE"?"LIVE":"UNKNOWN";
+    const quality=result.data_quality?.overall;
+    const healthState=result.status==="DATA_FAULT"||quality==="ERROR"?"ERROR":quality==="DEGRADED"||quality==="MISSING"?"DEGRADED":quality==="VALID"?"HEALTHY":"UNKNOWN";
+    if(result.device_id&&window.TG_AI_ROSTER_OVERRIDES){window.TG_AI_ROSTER_OVERRIDES[result.device_id]={safety:safetyState,communication:communicationState,health:healthState,detail:result.classification||result.status};window.TG_RENDER_AI_ROSTER?.();}
 
     const overviewPill=$("overviewAiPill"); if(overviewPill){overviewPill.textContent=result.engine_state||"INFERENCE RECEIVED";overviewPill.className="pill "+(result.status==="EMERGENCY"?"red":result.status==="WARNING"?"amber":"green");}
     badge("aiEngineState", result.engine_state || "INFERENCE RECEIVED", result.status==="EMERGENCY"?"red":result.status==="WARNING"?"amber":"green");
