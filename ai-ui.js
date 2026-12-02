@@ -15,6 +15,7 @@
   function render(result) {
     if(!result || typeof result!=="object") return;
     lastAssessment=result;
+    const overviewPill=$("overviewAiPill"); if(overviewPill){overviewPill.textContent=result.engine_state||"INFERENCE RECEIVED";overviewPill.className="pill "+(result.status==="EMERGENCY"?"red":result.status==="WARNING"?"amber":"green");}
     badge("aiEngineState", result.engine_state || "INFERENCE RECEIVED", result.status==="EMERGENCY"?"red":result.status==="WARNING"?"amber":"green");
     set("aiDevice", result.device_id || "--");
     set("aiModelStatus", result.model_status || "UNKNOWN");
