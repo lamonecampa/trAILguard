@@ -15,6 +15,9 @@
   function render(result) {
     if(!result || typeof result!=="object") return;
     lastAssessment=result;
+    const rosterStatus=result.status==="NORMAL"?"OK":result.status==="WARNING"||result.status==="EMERGENCY"?"WARNING":result.status==="DATA_FAULT"?"ERROR":result.status==="UNKNOWN"||result.classification==="NETWORK_UNAVAILABLE"?"DELAYED":null;
+    if(result.device_id&&rosterStatus&&window.TG_AI_ROSTER_OVERRIDES){window.TG_AI_ROSTER_OVERRIDES[result.device_id]={status:rosterStatus,detail:result.classification||result.status};window.TG_RENDER_AI_ROSTER?.();}
+
     const overviewPill=$("overviewAiPill"); if(overviewPill){overviewPill.textContent=result.engine_state||"INFERENCE RECEIVED";overviewPill.className="pill "+(result.status==="EMERGENCY"?"red":result.status==="WARNING"?"amber":"green");}
     badge("aiEngineState", result.engine_state || "INFERENCE RECEIVED", result.status==="EMERGENCY"?"red":result.status==="WARNING"?"amber":"green");
     set("aiDevice", result.device_id || "--");
