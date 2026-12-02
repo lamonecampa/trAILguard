@@ -1,6 +1,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
+import os
 from typing import Any
 import math
 import joblib
@@ -13,7 +14,7 @@ ARTIFACT = ROOT / "artifacts" / "trailguard_models.joblib"
 FEATURES = ["accel_mag_g", "gyro_mag_dps", "activity_inactivity_s", "heart_rate_bpm",
             "heart_rate_delta", "temperature_c", "gps_speed_mps", "gps_route_deviation_m"]
 app = FastAPI(title="TRAILGUARD AI Engine", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in os.getenv("TG_CORS_ORIGINS","http://localhost:8000,http://127.0.0.1:8000,https://lamonecampa.github.io").split(",") if x.strip()], allow_methods=["GET","POST"], allow_headers=["Content-Type"])
 _models = None
 def load_models():
     global _models
@@ -69,7 +70,8 @@ def infer(payload: dict):
     if not models:
         raise HTTPException(status_code=503, detail="Model belum dilatih. Siapkan dataset berlabel dan jalankan train.py.")
     features,evidence,quality=extract(payload)
-    vector=np.array([[features[k] for k in FEATURES]],dtype=float)
+    raw_vector=np.array([[features[k] for k in FEATURES]],dtype=float)
+    vector=models["preprocessor"].transform(raw_vector)
     iso=models["isolation_forest"]
     rf=models["random_forest"]
     raw=float(iso.decision_function(vector)[0])
