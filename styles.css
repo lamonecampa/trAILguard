@@ -86,3 +86,22 @@ body.chat-open .live-chat-panel{display:block;animation:chatPop .18s ease-out}
 /* AI engine detail: live values are populated only from the AI API response */
 .ai-engine-detail{margin:13px 0}.ai-engine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.ai-engine-grid>div{background:#0b1725;border:1px solid #263a50;border-radius:7px;padding:10px;min-width:0}.ai-engine-grid small{display:block;color:#8297ad;font:8px var(--mono);letter-spacing:.5px}.ai-engine-grid b{display:block;margin-top:6px;font:700 11px var(--mono);overflow-wrap:anywhere}.ai-engine-columns{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:14px}.ai-engine-columns h3{font-size:11px}.ai-engine-columns p,.ai-engine-columns li{font-size:10px;line-height:1.6;color:#b4c3d2}.ai-engine-columns ul{padding-left:17px}.ai-disclaimer{display:block;color:#8297ad;font-size:8px;line-height:1.5;margin-top:12px}
 @media(max-width:700px){.ai-engine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-engine-columns{grid-template-columns:1fr}}
+
+
+/* Fleet-wide AI hiker status roster */
+.ai-hiker-roster{margin-top:13px}
+.ai-hiker-roster .panelhead p{margin:5px 0 0;font-size:9px}
+.ai-roster-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
+.roster-count{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border:1px solid #2c4055;border-radius:7px;background:#0b1725}
+.roster-count b{font:700 21px var(--mono)}
+.roster-count span{font:8px var(--mono);letter-spacing:.5px}
+.roster-count.ok b,.roster-count.ok span{color:#58c9a5}
+.roster-count.warning b,.roster-count.warning span{color:#f0bd62}
+.roster-count.delayed b,.roster-count.delayed span{color:#e0a35b}
+.roster-count.error b,.roster-count.error span{color:#ef7180}
+.ai-roster-filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.ai-roster-filters button{padding:7px 11px;border:1px solid #30465d;border-radius:5px;background:#101f30;color:#9fb2c6;font:8px var(--mono);cursor:pointer}
+.ai-roster-filters button.active{border-color:#55cfc2;background:#12363a;color:#b7fff0}
+.ai-roster-table td{white-space:nowrap}
+.status.error{color:#ff9ca6;background:#4a202c;border:1px solid #773b49}
+@media(max-width:600px){.ai-roster-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-hiker-roster .panelhead{align-items:flex-start}.ai-roster-table{min-width:560px}}
