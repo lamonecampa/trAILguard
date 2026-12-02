@@ -18,6 +18,24 @@ const hikers=[
 ["TG-036","Reporting","Walking","Descent sector","81%","14:36:11","ok"]
 ];
 function renderHikers(q=""){ $("#hikerRows").innerHTML=hikers.filter(x=>x[0].toLowerCase().includes(q.toLowerCase())).map(x=>`<tr><td><b>${x[0]}</b></td><td><span class="status ${x[6]}">${x[1]}</span></td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td></tr>`).join("");}renderHikers();
+window.TG_HIKERS=hikers;
+window.TG_AI_ROSTER_OVERRIDES=window.TG_AI_ROSTER_OVERRIDES||{};
+let aiRosterFilter="ALL";
+function renderAiHikerRoster(){
+ const rows=$("#aiHikerRosterRows");if(!rows)return;
+ const records=hikers.map(h=>{
+  const override=window.TG_AI_ROSTER_OVERRIDES[h[0]];
+  let status=override?.status||(h[6]==="ok"?"OK":h[6]==="alertstatus"?"WARNING":"DELAYED");
+  return {id:h[0],status,activity:h[2],battery:h[4],updated:h[5],detail:override?.detail||h[1]};
+ });
+ const counts={OK:0,WARNING:0,DELAYED:0,ERROR:0};records.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
+ Object.entries({OK:"rosterOkCount",WARNING:"rosterWarningCount",DELAYED:"rosterDelayedCount",ERROR:"rosterErrorCount"}).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.textContent=counts[k]||0;});
+ const visible=records.filter(r=>aiRosterFilter==="ALL"||r.status===aiRosterFilter);
+ rows.innerHTML=visible.map(r=>{const cls={OK:"ok",WARNING:"alertstatus",DELAYED:"delay",ERROR:"error"}[r.status]||"delay";return '<tr><td><b>'+r.id+'</b></td><td><span class="status '+cls+'">'+r.status+'</span></td><td>'+r.activity+'</td><td>'+r.battery+'</td><td>'+r.updated+'</td></tr>';}).join("")||'<tr><td colspan="5">Tidak ada pendaki pada kategori ini.</td></tr>';
+}
+document.querySelectorAll("[data-roster-filter]").forEach(btn=>btn.addEventListener("click",()=>{aiRosterFilter=btn.dataset.rosterFilter;document.querySelectorAll("[data-roster-filter]").forEach(b=>b.classList.toggle("active",b===btn));renderAiHikerRoster();}));
+window.TG_RENDER_AI_ROSTER=renderAiHikerRoster;
+renderAiHikerRoster();
 $("#search").addEventListener("input",e=>renderHikers(e.target.value));
 const events=[
 ["14:36:18","EVT-024-05","LoRa Gateway","Emergency packet received via relay path","RECEIVED"],
