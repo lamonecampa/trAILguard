@@ -21,17 +21,26 @@ function renderHikers(q=""){ $("#hikerRows").innerHTML=hikers.filter(x=>x[0].toL
 window.TG_HIKERS=hikers;
 window.TG_AI_ROSTER_OVERRIDES=window.TG_AI_ROSTER_OVERRIDES||{};
 let aiRosterFilter="ALL";
+const rosterBase=h=>({
+ safety:h[6]==="alertstatus"?"WARNING":h[6]==="delay"?"UNKNOWN":"NORMAL",
+ communication:h[6]==="delay"?(h[1]==="Offline"?"OFFLINE":"DELAYED"):"LIVE",
+ health:h[1]==="Offline"?"UNKNOWN":parseInt(h[4],10)<=20?"DEGRADED":"HEALTHY"
+});
 function renderAiHikerRoster(){
  const rows=$("#aiHikerRosterRows");if(!rows)return;
  const records=hikers.map(h=>{
-  const override=window.TG_AI_ROSTER_OVERRIDES[h[0]];
-  let status=override?.status||(h[6]==="ok"?"OK":h[6]==="alertstatus"?"WARNING":"DELAYED");
-  return {id:h[0],status,activity:h[2],battery:h[4],updated:h[5],detail:override?.detail||h[1]};
+  const base=rosterBase(h),override=window.TG_AI_ROSTER_OVERRIDES[h[0]]||{};
+  return {id:h[0],safety:override.safety||base.safety,communication:override.communication||base.communication,health:override.health||base.health,activity:h[2],battery:h[4],updated:h[5]};
  });
- const counts={OK:0,WARNING:0,DELAYED:0,ERROR:0};records.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
- Object.entries({OK:"rosterOkCount",WARNING:"rosterWarningCount",DELAYED:"rosterDelayedCount",ERROR:"rosterErrorCount"}).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.textContent=counts[k]||0;});
- const visible=records.filter(r=>aiRosterFilter==="ALL"||r.status===aiRosterFilter);
- rows.innerHTML=visible.map(r=>{const cls={OK:"ok",WARNING:"alertstatus",DELAYED:"delay",ERROR:"error"}[r.status]||"delay";return '<tr><td><b>'+r.id+'</b></td><td><span class="status '+cls+'">'+r.status+'</span></td><td>'+r.activity+'</td><td>'+r.battery+'</td><td>'+r.updated+'</td></tr>';}).join("")||'<tr><td colspan="5">Tidak ada pendaki pada kategori ini.</td></tr>';
+ const dimensions=[
+  {field:"safety",ids:{NORMAL:"rosterSafetyNormal",WARNING:"rosterSafetyWarning",EMERGENCY:"rosterSafetyEmergency"},values:["NORMAL","WARNING","EMERGENCY"]},
+  {field:"communication",ids:{LIVE:"rosterCommLive",DELAYED:"rosterCommDelayed",OFFLINE:"rosterCommOffline"},values:["LIVE","DELAYED","OFFLINE"]},
+  {field:"health",ids:{HEALTHY:"rosterDeviceHealthy",DEGRADED:"rosterDeviceDegraded",ERROR:"rosterDeviceError"},values:["HEALTHY","DEGRADED","ERROR"]}
+ ];
+ dimensions.forEach(d=>d.values.forEach(value=>{const el=document.getElementById(d.ids[value]);if(el)el.textContent=records.filter(r=>r[d.field]===value).length;}));
+ const visible=records.filter(r=>aiRosterFilter==="ALL"||r.safety===aiRosterFilter||r.communication===aiRosterFilter||r.health===aiRosterFilter);
+ const cls={NORMAL:"ok",HEALTHY:"ok",LIVE:"ok",WARNING:"alertstatus",DEGRADED:"delay",DELAYED:"delay",EMERGENCY:"error",OFFLINE:"error",ERROR:"error",UNKNOWN:"delay"};
+ rows.innerHTML=visible.map(r=>'<tr><td><b>'+r.id+'</b></td><td><span class="status '+(cls[r.safety]||"delay")+'">'+r.safety+'</span></td><td><span class="status '+(cls[r.communication]||"delay")+'">'+r.communication+'</span></td><td><span class="status '+(cls[r.health]||"delay")+'">'+r.health+'</span></td><td>'+r.activity+'</td><td>'+r.battery+'</td><td>'+r.updated+'</td></tr>').join("")||'<tr><td colspan="7">Tidak ada pendaki pada kategori ini.</td></tr>';
 }
 document.querySelectorAll("[data-roster-filter]").forEach(btn=>btn.addEventListener("click",()=>{aiRosterFilter=btn.dataset.rosterFilter;document.querySelectorAll("[data-roster-filter]").forEach(b=>b.classList.toggle("active",b===btn));renderAiHikerRoster();}));
 window.TG_RENDER_AI_ROSTER=renderAiHikerRoster;
