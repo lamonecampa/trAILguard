@@ -5,9 +5,9 @@
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value; };
   const badge = (id, text, tone="amber") => { const el=$(id); if(!el)return;el.textContent=text;el.className="pill "+tone; };
   let lastAssessment=null, pending=false;
-  function showUnavailable(message="AI API belum dikonfigurasi. Tidak ada inferensi model.") {
-    badge("aiEngineState", "API NOT CONNECTED", "amber");
-    set("aiModelStatus", "NOT TRAINED / UNKNOWN");
+  function showUnavailable(message="Simulation API siap. Pilih skenario pada menu 5-Act Demo untuk menjalankan simulasi.") {
+    badge("aiEngineState", "SIMULATION READY", "amber");
+    set("aiModelStatus", "SIMULATED · NOT TRAINED");
     set("aiDecisionText", message);
     set("aiOperatorAction", "Konfigurasikan AI API dan muat model yang sudah dilatih sebelum menggunakan hasil AI.");
     const list=$("aiEvidenceList"); if(list) list.innerHTML="<li>Belum ada bukti inferensi.</li>";
@@ -45,7 +45,9 @@
     if(window.TG_BRIDGE?.send) window.TG_BRIDGE.send({type:"ai.assessment",device_id:result.device_id,assessment:result,timestamp:new Date().toISOString()});
   }
   async function infer(telemetry) {
-    if(pending || !cfg.apiBaseUrl) return;
+    if(pending) return;
+    if(!cfg.apiBaseUrl && window.TG_SIM_API){try{const result=await window.TG_SIM_API.infer({...telemetry,scenario:telemetry.scenario||"normal"});render(result);return;}catch(error){set("aiDecisionText","Simulation error: "+error.message);return;}}
+    if(!cfg.apiBaseUrl) return;
     pending=true;
     try {
       const response=await fetch(cfg.apiBaseUrl.replace(/\/$/,"")+"/infer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(telemetry)});
