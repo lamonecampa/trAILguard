@@ -60,27 +60,24 @@
 <section class="panel ai-overview-panel" aria-labelledby="aiOverviewTitle">
  <div class="panelhead"><div><small>AI EMERGENCY INTELLIGENCE</small><h2 id="aiOverviewTitle">Analisis kondisi pendaki</h2></div><span class="pill amber">SIMULATED ANALYSIS</span></div>
  <div class="ai-overview-grid">
-  <div class="ai-overview-status"><small>DEVICE TG-024 · EVENT DEMO</small><strong>WARNING</strong><p>Indikasi benturan diikuti penurunan aktivitas. Perlu verifikasi operator.</p><span class="status alertstatus">ILLUSTRATIVE OUTPUT · NOT MODEL VALIDATION</span></div>
+  <div class="ai-overview-status"><small id="overviewAiDevice">AI ENGINE · WAITING</small><strong id="overviewAiStatus">NOT CONNECTED</strong><p id="overviewAiSummary">Belum ada hasil inferensi dari AI Processing Engine.</p><span id="overviewAiModel" class="status delay">MODEL NOT CONNECTED</span></div>
   <div class="ai-overview-evidence">
    <h3>Evidence sensor</h3>
-   <div class="ai-evidence-row"><span>Perubahan akselerasi</span><b class="ambertxt">INDIKASI</b></div>
-   <div class="ai-evidence-row"><span>Aktivitas setelah kejadian</span><b class="redtxt">MENURUN</b></div>
-   <div class="ai-evidence-row"><span>Heart rate</span><b class="ambertxt">TIDAK TERSEDIA</b></div>
-   <div class="ai-evidence-row"><span>GPS</span><b class="ambertxt">LOKASI TERAKHIR</b></div>
+   <div id="overviewAiEvidence"><div class="ai-evidence-row"><span>Evidence</span><b>MENUNGGU DATA</b></div></div>
   </div>
   <div class="ai-overview-quality">
    <h3>Kualitas data</h3>
-   <div class="ai-quality-row"><span>IMU</span><b class="status delay">SIMULATED</b></div>
-   <div class="ai-quality-row"><span>Heart rate</span><b class="status delay">MISSING</b></div>
-   <div class="ai-quality-row"><span>GPS freshness</span><b class="status delay">STALE</b></div>
-   <div class="ai-quality-row"><span>Packet status</span><b class="status delay">DELAYED</b></div>
-   <p class="muted">Confidence tidak ditampilkan karena model belum divalidasi dan dikalibrasi.</p>
+   <div id="overviewAiQuality"><div class="ai-quality-row"><span>Data quality</span><b class="status delay">UNKNOWN</b></div></div>
+   <p class="muted">Tidak menampilkan confidence sebelum model dikalibrasi.</p>
   </div>
  </div>
- <div class="ai-overview-footer"><span>Rekomendasi: periksa lokasi terakhir dan coba hubungi pendaki melalui relay yang tersedia.</span><button class="link" data-go="intelligence">Buka AI Intelligence ↗</button></div>
+ <div class="ai-overview-footer"><span id="overviewAiRecommendation">AI API belum terhubung. Tidak ada rekomendasi inferensi.</span><button class="link" data-go="intelligence">Buka AI Intelligence ↗</button></div>
 </section>
 <div class="lower"><section class="panel"><div class="panelhead"><div><small>RESILIENT COMMUNICATION</small><h2>LoRa network health</h2></div><span class="pill green">GATEWAY ONLINE</span></div><div class="path"><div>W<small>WEARABLE</small></div><i></i><div>R1<small>RELAY 01</small></div><i></i><div>R2<small>RELAY 02</small></div><i class="delayed"></i><div>GW<small>GATEWAY</small></div></div><div class="stats"><div><small>PACKET DELIVERY</small><b>Not measured</b></div><div><small>LAST PACKET AGE</small><b>00:18</b></div><div><small>BUFFERED MESSAGES</small><b>03</b></div></div></section><section class="panel"><div class="panelhead"><div><small>RESPONSE WORKFLOW</small><h2>Rescue status</h2></div><span class="pill amber" id="statusPill">AWAITING VERIFY</span></div><div class="steps"><span class="done">✓<small>AI alert</small></span><i></i><span class="current">2<small>Verify</small></span><i></i><span>3<small>Assign</small></span><i></i><span>4<small>Resolve</small></span></div><p class="muted">Operator verification is required before dispatching a rescue team.</p><button class="btn primary" data-go="rescue">Open rescue operations →</button></section></div></section>
-<section class="page" id="hikers"><div class="heading"><div><div class="eyebrow">FIELD DEVICE TELEMETRY</div><h1>Hiker <em>monitoring</em></h1><p>Wearable status, last-known position, and activity indicators.</p></div><span class="demo">SIMULATED DATA</span></div><div class="metrics four"><article><small>REGISTERED DEVICES</small><strong>28</strong><label>Illustrative roster</label></article><article><small>REPORTING</small><strong>24</strong><label>Latest telemetry</label></article><article><small>LOW BATTERY</small><strong>02</strong><label>Below threshold</label></article><article><small>OFFLINE / DELAYED</small><strong>04</strong><label>Check packet age</label></article></div><section class="panel"><div class="panelhead"><h2>Registered hiker devices</h2><input id="search" placeholder="Search device ID"></div><div class="tablewrap"><table><thead><tr><th>DEVICE</th><th>STATUS</th><th>ACTIVITY</th><th>LAST POSITION</th><th>BATTERY</th><th>LAST UPDATE</th></tr></thead><tbody id="hikerRows"></tbody></table></div></section></section>
+<section class="page" id="hikers"><div class="heading"><div><div class="eyebrow">FIELD DEVICE TELEMETRY</div><h1>Hiker <em>monitoring</em></h1><p>Wearable status, last-known position, and activity indicators.</p></div><span class="demo">SIMULATED DATA</span></div><div class="metrics four"><article><small>REGISTERED DEVICES</small><strong>28</strong><label>Illustrative roster</label></article><article><small>REPORTING</small><strong>24</strong><label>Latest telemetry</label></article><article><small>LOW BATTERY</small><strong>02</strong><label>Below threshold</label></article><article><small>OFFLINE / DELAYED</small><strong>04</strong><label>Check packet age</label></article></div><section class="panel"><div class="panelhead"><h2>Registered hiker devices</h2><input id="search" placeholder="Search device ID"></div><div class="tablewrap"><table><thead><tr><th>DEVICE</th><th>STATUS</th><th>ACTIVITY</th><th>LAST POSITION</th><th>BATTERY</th><th>LAST UPDATE</th></tr></thead><tbody id="hikerRows"></tbody></table></div></section>
+<section class="panel ai-hiker-assessment"><div class="panelhead"><div><small>PERSONALIZED AI MONITORING</small><h2>Individual AI Assessment</h2></div><span class="pill amber" id="hikerAiState">WAITING</span></div>
+<div class="ai-engine-grid"><div><small>SELECTED DEVICE</small><b id="hikerAiDevice">--</b></div><div><small>BASELINE</small><b id="hikerAiBaseline">NOT AVAILABLE</b></div><div><small>ANOMALY SCORE</small><b id="hikerAiScore">--</b></div><div><small>CLASSIFICATION</small><b id="hikerAiClass">--</b></div><div><small>SENSOR QUALITY</small><b id="hikerAiQuality">UNKNOWN</b></div><div><small>PACKET AGE</small><b id="hikerAiAge">--</b></div></div>
+<p id="hikerAiExplanation" class="muted">Pilih perangkat dan tunggu hasil inferensi AI API.</p></section></section>
 <section class="page" id="intelligence"><div class="heading"><div><div class="eyebrow">MULTI-SENSOR AI ENGINE</div><h1>AI <em>intelligence</em></h1><p>Explainable evidence for emergency classification and operator verification.</p></div><span class="pill red">EVENT TG-024</span></div><section class="panel ai-engine-detail" id="aiEngineDetail">
  <div class="panelhead"><div><small>MODEL EXECUTION & TRACEABILITY</small><h2>AI Individual Assessment</h2></div><span class="pill amber" id="aiEngineState">API NOT CONNECTED</span></div>
  <div class="ai-engine-grid">
