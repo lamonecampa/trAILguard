@@ -26,6 +26,20 @@
     if(list){list.replaceChildren();(result.evidence||[]).forEach(item=>{const li=document.createElement("li");li.textContent=(item.sensor||"Sensor")+": "+(item.finding||item.status||"Evidence");list.append(li);});if(!list.children.length){const li=document.createElement("li");li.textContent="Tidak ada evidence yang dikirim model.";list.append(li);}}
     set("aiDecisionText", result.explanation || "Model mengirim hasil tanpa penjelasan.");
     set("aiOperatorAction", result.recommendation || "Tinjau bukti dan verifikasi kondisi pendaki.");
+    set("overviewAiDevice", "DEVICE "+(result.device_id||"--"));
+    set("overviewAiStatus", result.status||"UNKNOWN");
+    set("overviewAiSummary", result.explanation||"AI inference received.");
+    set("overviewAiModel", result.model_status||"MODEL STATUS UNKNOWN");
+    set("overviewAiRecommendation", result.recommendation||"Operator verification required.");
+    const overviewEvidence=$("overviewAiEvidence"); if(overviewEvidence){overviewEvidence.replaceChildren();(result.evidence||[]).slice(0,5).forEach(item=>{const row=document.createElement("div");row.className="ai-evidence-row";const label=document.createElement("span");label.textContent=item.sensor||"Sensor";const value=document.createElement("b");value.textContent=item.finding||item.status||"Evidence";row.append(label,value);overviewEvidence.append(row);});}
+    const overviewQuality=$("overviewAiQuality"); if(overviewQuality){overviewQuality.replaceChildren();Object.entries(result.data_quality||{}).forEach(([key,value])=>{const row=document.createElement("div");row.className="ai-quality-row";const label=document.createElement("span");label.textContent=key;const val=document.createElement("b");val.className="status "+(value==="VALID"?"ok":value==="MISSING"?"alertstatus":"delay");val.textContent=String(value);row.append(label,val);overviewQuality.append(row);});}
+    set("hikerAiDevice",result.device_id||"--");
+    set("hikerAiBaseline",result.model_status||"NOT AVAILABLE");
+    set("hikerAiScore",result.anomaly_score==null?"--":Number(result.anomaly_score).toFixed(3));
+    set("hikerAiClass",result.classification||"--");
+    set("hikerAiQuality",result.data_quality?.overall||"UNKNOWN");
+    set("hikerAiAge",result.packet_age_seconds==null?"--":result.packet_age_seconds+" s");
+    set("hikerAiExplanation",result.explanation||"No explanation supplied.");
     window.dispatchEvent(new CustomEvent("trailguard:ai-assessment",{detail:result}));
     if(window.TG_BRIDGE?.send) window.TG_BRIDGE.send({type:"ai.assessment",device_id:result.device_id,assessment:result,timestamp:new Date().toISOString()});
   }
